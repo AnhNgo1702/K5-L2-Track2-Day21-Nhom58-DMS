@@ -1,0 +1,5 @@
+clip_id,driver_id,event,start,end,start_pts_ms,end_pts_ms,duration_s,n_frames,partial_start,partial_end,status,source_export_sha256,guideline_version
+g03-c1,drv-g03,eyes_closed,18,33,600.000,1133.333,0.533333,16,0,0,confirmed,46f7ac30a9d4cb8b65b2018a754d25e4579c31b438e573b695ee3c9c8699eb2e,dms-lab-v1.1
+g03-c1,drv-g03,eyes_closed,466,479,15533.333,16000.000,0.466667,14,0,1,pending,46f7ac30a9d4cb8b65b2018a754d25e4579c31b438e573b695ee3c9c8699eb2e,dms-lab-v1.1
+g03-c2,drv-g03,phone,99,128,3300.000,4300.000,1.000000,30,0,0,confirmed,51f0ed3568288fa1b482b688c1e20451cbf55a7fdc9cd17a14c747dadef8aba8,dms-lab-v1.1
+g03-c3,drv-g03,eyes_closed,472,479,15733.333,16000.000,0.266667,8,0,1,pending,406bdda0607d453aeba80c907f9081234dfa2dfe66decc355ec4906a6d214659,dms-lab-v1.1
