@@ -8,4 +8,9 @@ layers:
   - {name: B_events, sample_n: 9, confirmed_errors: 0, critical_unresolved: 0}
 permission_ok: true
 reference_ok: true
-review_complete: true
+coverage_ok: true
+review_complete: false
+
+# Kiểm hồ sơ ngày 08/12/2026: còn 8 mục c2r chưa phân xử,
+# chưa xác nhận review độc lập và một số mục kiểm trực quan.
+# Không tăng confirmed_errors bằng số flag khi chưa có kết luận theo đơn vị.

@@ -1,198 +1,208 @@
-# Test results (run for real, 2026-11-30)
+﻿# Kết quả kiểm thử
 
-Machine: macOS 26 (Darwin 25.5, Apple Silicon). CVAT Community 2.75.1 (Docker, localhost:8080). No GPU.
+Tài liệu gồm kết quả lịch sử đi kèm repo và kết quả kiểm lại bài Nhóm 58. Các lượt lịch sử không phải bằng chứng nhóm đã thực hiện lại trên máy hiện tại. Giữ nguyên tên lệnh, mã luật và mã trạng thái để đối chiếu đầu ra.
 
-## Kiểm lại sau khi sửa xác thực và rubric ngày 06/12/2026
+## Kiểm lại bài Nhóm 58 ngày 08/12/2026
+
+Môi trường hiện tại: Windows PowerShell, Python 3.13.7 tại `C:\Python313\python.exe`. Đã tạo `.venv` và cài đủ `requirements.txt` trong lượt này. Không ghi lên CVAT, không sửa nhãn trong ZIP, không commit/push hoặc đổi tag.
+
+| Phần kiểm | Kết quả thực tế |
+|---|---|
+| Cấu trúc bài nộp | Đủ 6 ZIP before, 6 ZIP after, 2 ZIP overlap và các file bắt buộc trong `submission/`. |
+| Nội dung ZIP | Không thấy ảnh/video hoặc giá trị thông tin tài khoản trong các phần owner/assignee của 14 ZIP. |
+| Đối chiếu đầu vào | Cả 6 giá trị SHA-256 XML đầu vào của normalized khớp XML trong ZIP after. |
+| Chuẩn hóa lại bản nộp | Từ `submission/exports/after` và `submission/manifest`: 1.440 frame state, 4 event, 15 đoạn unknown, 600 điểm, 12 face box, 0 vấn đề chuẩn hóa; không thiếu coverage. Đầu ra kiểm riêng tại `work/audit_20261208/after`. |
+| Kiểm nhãn lại | 11 flag: 2 EVENT_DURATION, 4 OUTSIDE_REASON, 5 VISIBILITY_MIN; 0 error, 0 blocker. Khớp số lượng báo cáo after đã nộp. Đầu ra tại `reports/audit_20261208/after`. |
+| Đồng thuận tái lập | Chuẩn hóa overlap và chạy compare từ ZIP bản nộp: state lệch 35/480 frame (7,2917%), event F1 = 1,0; 150 điểm, 2 điểm quá dung sai, NME = 0,0041144. Các phần states/events/landmarks khớp hoàn toàn agreement.json đã nộp. |
+| Cấu trúc phiếu QC | 54 dòng, không trùng clip–mục, đủ bằng chứng/người ghi/thời điểm; kết quả chỉ dùng pass/fail/n/a. Các dòng sửa trong lượt kiểm ghi đúng Trí Anh kiểm hồ sơ với trợ lý, không ghi thành đã kiểm ảnh. |
+| Preflight offline | 24 kiểm tra, 0 FAIL, 5 WARN: thiếu ffmpeg/ffprobe trên PATH và thiếu 3 file prepared.json. Có media trong gói chưa chứng minh prepare thành công. |
+| Kiểm thử lần đầu | `python -m pytest -q` trong `.venv`: 77 đạt, 7 bỏ qua, 1 lỗi đọc HTML UTF-8 bằng mã hóa mặc định cp1252 tại `test_report_html_escapes`. |
+| Kiểm thử với UTF-8 | `.venv\Scripts\python.exe -X utf8 -m pytest -q`: **78 đạt, 7 bỏ qua**, không sửa mã hoặc test. |
+| Diễn tập offline | `.venv\Scripts\python.exe -m dms_lab demo rehearse --mode offline`: **PASS**. Chỉ kiểm fixture tổng hợp, không chứng minh vòng xuất/nhập CVAT thật hoặc chất lượng bài nhóm. |
+| Diễn tập live | Không chạy: lượt này chưa có chỉ thị `--apply` cho thao tác ghi lên CVAT. |
+| QC bài nhóm | Trước kiểm hồ sơ từng là Release dù còn 8 dòng c2r unresolved. Đã đặt `review_complete: false` và chạy lại QC bằng CLI: **after = Hold**, lý do review/coverage chưa hoàn tất (coverage dữ liệu đã đủ; phần còn thiếu là review). Giữ số lỗi đã xác nhận, không đoán số lỗi ở phần chưa review. |
+| Phiếu QC | C2r A6 đổi thành fail vì thiếu lý do visibility; những mục chỉ dựa vào không có flag đổi thành n/a có ghi rõ chưa đủ bằng chứng. Cần người review hoàn tất trước khi Release. |
+| Review độc lập | Log hiện có 27 fixed, 3 false_positive, 8 unresolved; tất cả đứng tên Dương. Chưa đủ bằng chứng reviewer độc lập kiểm c1 hoặc các quyết định c3. Không tự gán tên reviewer khác. |
+| Git local | Tại lúc bắt đầu kiểm, HEAD và tag day21-submission cùng ở `4143069d0a0c3c406bd598ca868346eb865327bd`. Các chỉnh sửa của lượt này chưa commit nên chưa nằm trong tag. |
+| GitHub/LMS | `git ls-remote` lỗi schannel SEC_E_NO_CREDENTIALS. Chưa xác minh tên repo cuối, trạng thái public, tag remote hoặc việc nộp LMS. |
+
+Lúc đầu Python hệ thống thiếu pytest/yaml nên các lệnh không chạy được. Kết quả trong bảng sau khi cài `.venv` thay thế giới hạn môi trường ban đầu; cảnh báo FFmpeg vẫn còn. Có thể tái lập bằng:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m dms_lab preflight --cvat off
+.\.venv\Scripts\python.exe -X utf8 -m pytest -q
+.\.venv\Scripts\python.exe -X utf8 -m dms_lab demo rehearse --mode offline
+.\.venv\Scripts\python.exe -X utf8 -m dms_lab normalize --input submission/exports/after --manifest submission/manifest --out work/audit_20261208/after
+.\.venv\Scripts\python.exe -X utf8 -m dms_lab check --input work/audit_20261208/after --out reports/audit_20261208/after
+.\.venv\Scripts\python.exe -X utf8 -m dms_lab qc --input submission/qc/qc_input_after.yaml --before submission/qc/qc_input_before.yaml --out submission/qc/qc_summary.json
+```
+
+Cần hoàn tất: xác nhận 8 mục c2r; review độc lập và bằng chứng phiếu QC; phiên bản CVAT còn thiếu; FFmpeg và prepare nếu tái lập media trên máy này; xác nhận cách đếm lỗi before; sau đó đồng bộ tài liệu, chạy lại QC, commit/push, cập nhật tag và nộp LMS. Không đưa ảnh LaPa hoặc tọa độ landmark lên dịch vụ ngoài.
+
+## Kết quả lịch sử đi kèm repo
+
+Môi trường ghi ở bản gốc ngày 30/11/2026: macOS 26 (Darwin 25.5, Apple Silicon), CVAT Community 2.75.1 (Docker, localhost:8080), không GPU. Những mục Windows bên dưới là các lượt riêng.
+
+### Kiểm lại xác thực và rubric ngày 06/12/2026
 
 | Phần kiểm | Kết quả |
 |---|---|
-| Setup trên bản clone sạch | Windows PowerShell, Python 3.11.9, CVAT Community v2.75.0. Chuẩn bị gói g03 rồi chạy preflight bằng PAT lưu trong `.env`, đạt 29 kiểm tra, 0 FAIL, 0 WARN. Token cũ và tài khoản CVAT local cũng xác thực thành công. |
-| Bài nộp từ CVAT local | Tạo 8 task, nhập nhãn mô phỏng qua API, xuất 6 ZIP before, 6 ZIP after và 2 ZIP overlap. Chạy `normalize`, `check`, `compare --intersect` và `qc`. Gom bài theo hướng dẫn PowerShell, cấu hình Git trong bản clone và push vào Git local. Coach clone đúng tag `day21-submission` và chấm 96/96 điểm tự động, 0 cờ. |
-| Kiểm rubric và bài lỗi | Bảng đóng góp tiếng Việt đạt 2/2. Lặp tên vai nhận 0/2 điểm đóng góp, ghi từ `guideline` mà thiếu số phiên bản nhận 0/2 điểm phiên bản. Bài thiếu `qc_summary.json` nhận 94/96 và `review`. ZIP hỏng nhận `error` và để trống điểm. |
-| Test tự động | Student đạt 84 test, bỏ qua một test live. Coach đạt 31 test, bỏ qua một test symlink trên Windows. Diễn tập offline đạt. |
+| Setup trên bản clone sạch | Windows PowerShell, Python 3.11.9, CVAT Community v2.75.0. Chuẩn bị g03 rồi chạy preflight bằng PAT trong `.env`: 29 kiểm tra, 0 FAIL, 0 WARN. Token cũ và tài khoản local cũng xác thực thành công. |
+| Bài nộp từ CVAT local | Tạo 8 task, nhập nhãn mô phỏng qua API, xuất 6 ZIP before, 6 ZIP after, 2 ZIP overlap. Chạy normalize/check/compare/QC, gom bài bằng PowerShell và push vào Git local. Coach clone tag day21-submission, chấm 96/96 tự động, 0 cờ. |
+| Rubric và bài lỗi | Bảng đóng góp tiếng Việt đạt 2/2; lặp tên vai nhận 0/2; ghi guideline thiếu phiên bản nhận 0/2 phiên bản. Thiếu qc_summary.json nhận 94/96 và review. ZIP hỏng nhận error, không có điểm. |
+| Kiểm thử tự động | Student: 84 đạt, 1 live bỏ qua. Coach: 31 đạt, 1 symlink Windows bỏ qua. Diễn tập offline đạt. |
 
-Lượt QA dùng nhãn mô phỏng và Git local. Thao tác gán tay và nộp trên LMS chưa được kiểm trong lượt này.
+Lượt QA dùng nhãn mô phỏng và Git local; chưa kiểm gán tay hoặc nộp LMS.
 
-## CVAT local trên Windows ngày 06/12/2026
-
-| Phần kiểm | Kết quả |
-|---|---|
-| CVAT Community v2.75.0 | Chạy Docker Compose trên localhost. Hai tài khoản QA thường đều đạt `preflight --cvat on` với 29 kiểm tra, 0 FAIL, 0 WARN. Mỗi gói tạo đủ 8 task. |
-| Chạy lại tạo task | Khi chạy đồng thời, một lượt gặp HTTP 429, lượt còn lại timeout lúc kiểm frame. Thử lại tuần tự thì cả hai dùng đúng task ID cũ. |
-| Xuất và kiểm nhãn | Đưa nhãn mô phỏng vào CVAT, xuất 6 ZIP lượt đầu, 6 ZIP sau sửa và 2 ZIP overlap cho mỗi bài. Làm sạch metadata tài khoản rồi chạy `normalize`, `check`, `compare --intersect` và `qc`. |
-| Nộp và chấm | Gom bài bằng PowerShell, push vào repo Git local thử và clone lại đúng tag `day21-submission`. Cả hai bài đạt 96/96 điểm tự động, không có cờ. |
-| Batch có bài lỗi | Bài hợp lệ 96/96. Bài thiếu báo cáo QC có `review`, 91/96. ZIP hỏng có `error` và không có điểm. Batch trả mã 1 và giữ các kết quả đã chấm. |
-
-Nhãn dùng trong lượt kiểm là nhãn mô phỏng đưa vào CVAT qua API. Luồng tạo task, xử lý video và xuất nhãn chạy trên CVAT thật. Repo nhận bài là Git local.
-
-## Kiểm lại trên Windows ngày 06/12/2026
+### CVAT local trên Windows ngày 06/12/2026
 
 | Phần kiểm | Kết quả |
 |---|---|
-| Setup PowerShell với Python 3.11.9 | Hai bản clone sạch cài thư viện từ `requirements.txt`, tạo `.env`, giải nén g03/g01 và chạy `prepare`. Mỗi gói đạt preflight offline với 0 FAIL, 0 WARN. Preflight `--cvat on` khi thiếu thông tin đăng nhập trả mã 1. |
-| Test Student và tập dượt | `pytest` đạt 81 test, bỏ qua một test live. `demo rehearse --mode offline` đạt. |
-| Bài nộp g03/g01 | Mỗi bài dùng 14 ZIP annotations-only mô phỏng. Chạy `normalize`, `check`, `compare`, `qc` và gom bài bằng lệnh PowerShell trong `SUBMISSION.md`. Coach clone lại tag `day21-submission` của mỗi repo mô phỏng local và chấm 96/96 điểm tự động, không có cờ. |
-| Grader Coach | 28 test đạt, một test symlink bỏ qua do quyền trên Windows. Batch gồm bài hợp lệ (96/96), bài sai báo cáo QC (91/96, `review`) và ZIP hỏng (`error`). Batch trả mã 1 và giữ kết quả từng bài. |
+| CVAT Community v2.75.0 | Docker Compose trên localhost; hai tài khoản QA thường đều preflight on đạt 29 kiểm tra, 0 FAIL, 0 WARN; mỗi gói đủ 8 task. |
+| Tạo task lại | Chạy đồng thời gặp HTTP 429 và timeout kiểm frame; thử lại tuần tự dùng đúng task ID cũ. |
+| Xuất và kiểm nhãn | Nhập nhãn mô phỏng qua API, mỗi bài xuất 6 ZIP before, 6 after, 2 overlap; làm sạch metadata rồi normalize/check/compare/QC. |
+| Nộp và chấm | Gom bằng PowerShell, push Git local thử và clone đúng tag; cả hai bài 96/96 tự động, không cờ. |
+| Lô có bài lỗi | Hợp lệ 96/96; thiếu báo cáo QC 91/96 và review; ZIP hỏng error, không điểm. Lô trả mã 1 và giữ kết quả từng bài. |
 
-Lượt này dùng export mô phỏng và repo nhận bài trên local. Giao diện CVAT thật và thao tác nộp trên LMS chưa được chạy.
+Nhãn mô phỏng, nhưng tạo task/xử lý video/xuất nhãn trên CVAT thật; repo nhận bài là Git local.
 
-## Unit / fixture tests
+### Kiểm lại trên Windows ngày 06/12/2026
 
-| Environment | Command | Result |
+| Phần kiểm | Kết quả |
+|---|---|
+| PowerShell, Python 3.11.9 | Hai clone sạch cài requirements, tạo .env, giải nén g03/g01 và prepare. Mỗi gói preflight offline 0 FAIL, 0 WARN; on thiếu đăng nhập trả mã 1. |
+| Student và diễn tập | Pytest 81 đạt, 1 live bỏ qua; diễn tập offline đạt. |
+| Bài g03/g01 | Mỗi bài 14 ZIP mô phỏng; normalize/check/compare/QC và gom bài PowerShell; Coach clone tag của mỗi Git local mô phỏng: 96/96, không cờ. |
+| Coach | 28 đạt, 1 symlink bỏ qua do quyền Windows. Lô: hợp lệ 96/96; sai QC 91/96 và review; ZIP hỏng error. Trả mã 1, giữ kết quả từng bài. |
+
+Chưa chạy giao diện CVAT thật hoặc nộp LMS trong lượt này.
+
+### Kiểm thử đơn vị và fixture
+
+| Môi trường | Lệnh | Kết quả |
 |---|---|---|
-| Python 3.12.13 (conda env) | `python -m pytest -q` | **74 passed, 1 skipped** (skipped = live test; v1.2 added tests/test_acquire.py 18 + tests/test_real_media.py 6) |
-| Python 3.13.5, fresh `git clone` + fresh venv from `requirements.txt` (numpy 2.5.5, opencv-python-headless 5.1.0.95, PyYAML 6.0.4, defusedxml 0.7.1, requests 2.34.2, pytest 9.2.0) | `python -m pytest -q` | **50 passed, 1 skipped** |
-| Python 3.12, live CVAT | `DMS_LIVE=1 python -m pytest -q tests/test_demo_offline.py` | **4 passed** |
+| Python 3.12.13, conda | `python -m pytest -q` | 74 đạt, 1 live bỏ qua; v1.2 thêm 18 test acquire và 6 test real_media. |
+| Python 3.13.5, clone và venv sạch | `python -m pytest -q` | 50 đạt, 1 bỏ qua; numpy 2.5.5, OpenCV 5.1.0.95, PyYAML 6.0.4, defusedxml 0.7.1, requests 2.34.2, pytest 9.2.0. |
+| Python 3.12, CVAT thật | `DMS_LIVE=1 python -m pytest -q tests/test_demo_offline.py` | 4 đạt. |
 
-Covered plan cases: T01–T05, T09–T17, T20, T21, T24, T25 (offline writer + live round-trip via rehearse), T26, plus eye
-aggregation table, gaze-down-not-phone, missed event, unknown-without-reason, partial status, XSS escaping, stable IDs,
-extension interface, public fixture expectations. T06–T08, T18, T19, T22, T23 are bonus cases tested in the coach repo.
+Phạm vi: T01–T05, T09–T17, T20, T21, T24, T25 (ghi offline và vòng xuất/nhập qua rehearse), T26; bảng tổng hợp mắt, nhìn xuống không phải điện thoại, bỏ sót event, unknown thiếu lý do, partial, chống XSS, ID ổn định, giao diện mở rộng và fixture public. T06–T08, T18, T19, T22, T23 là bonus kiểm ở repo Coach.
 
-## Demo gates (instructor package)
+### Các cổng demo giảng viên
 
-| Gate | Command | Result |
+| Cổng | Lệnh | Kết quả |
 |---|---|---|
-| Preflight live | `python -m dms_lab demo preflight --mode live` | 35 checks, 0 FAIL, 0 WARN |
-| D02 isolation (auto part) | `demo rehearse --mode live` | PASS — re-provision reused the same task IDs; only `day21-demo-*` |
-| D03 round-trip | `demo rehearse --mode live` | PASS — CVAT 1.1 import → export → normalized states/events/landmarks/unknown identical |
-| D05 temporal | `pytest tests/test_temporal.py` | PASS (T09–T15) |
-| D06 QC live | `demo rehearse --mode live` | PASS — QC-01 `EVENT_DURATION` at 150–164 with job/frame URL; after fix: gone, no new flags |
-| D06 via real UI | `scripts/ui_smoke_qc01.py` (headless Chrome, Playwright 1.65) | PASS — deep link `?frame=165`, attribute edit on keyframe, Save, export → events 150–240 confirmed, flags = expected |
-| D07 reset | `demo rehearse --mode live` | PASS — dry-run unchanged, apply ×2 equivalent, foreign task refused |
-| D08 offline | `demo rehearse --mode offline` | PASS (also in the fresh clone on Python 3.13) |
-| D01 real media | — | BLOCKED (synthetic media only; see BLOCKERS.md B1) |
-| D04 manual UI rows 1–5, D02 student accounts | — | MANUAL (BLOCKERS.md B3, B4) |
+| Preflight live | `python -m dms_lab demo preflight --mode live` | 35 kiểm tra, 0 FAIL, 0 WARN. |
+| D02 cách ly tự động | `demo rehearse --mode live` | PASS; dùng lại task ID, chỉ chạm day21-demo-*. |
+| D03 vòng xuất/nhập | `demo rehearse --mode live` | PASS; nhập/xuất CVAT 1.1 cho states/events/landmarks/unknown chuẩn hóa giống nhau. |
+| D05 thời gian | `pytest tests/test_temporal.py` | PASS, T09–T15. |
+| D06 QC live | `demo rehearse --mode live` | PASS; QC-01 EVENT_DURATION 150–164 có URL job/frame; sửa xong hết cờ, không cờ mới. |
+| D06 giao diện thật | `scripts/ui_smoke_qc01.py` | PASS; Chrome không giao diện, Playwright 1.65; mở frame 165, sửa thuộc tính keyframe, Save/export; event 150–240 được xác nhận, cờ đúng kỳ vọng. |
+| D07 reset | `demo rehearse --mode live` | PASS; dry-run giữ nguyên, apply hai lần tương đương, từ chối task ngoài phạm vi. |
+| D08 offline | `demo rehearse --mode offline` | PASS, kể cả clone sạch Python 3.13. |
+| D01 media thật | — | BLOCKED; chỉ có tổng hợp, xem BLOCKERS.md B1. |
+| D04 giao diện thủ công 1–5, D02 tài khoản học viên | — | Cần kiểm thủ công, BLOCKERS.md B3/B4. |
 
-Live rehearse time: ~52–71 s. Determinism: `demo prepare` in the fresh clone (Python 3.13, OpenCV 5.1) reproduced
-byte-identical snapshots and expected flags.
+Diễn tập live khoảng 52–71 giây. Demo prepare trên clone sạch Python 3.13/OpenCV 5.1 tái tạo snapshot giống từng byte và đúng cờ kỳ vọng.
 
-## Student workflow from a fresh clone (Python 3.13)
+### Demo media thật ngày 30/11/2026, kế hoạch v1.2
 
-`preflight` (0 FAIL) → `prepare` on a coach group package (3 × 480 frames, CFR verified from per-frame PTS) →
-`create-tasks --dry-run` → `--apply --prefix day21-g02` (6 tasks) → second `--apply` reused all tasks after media
-verification → `export` → `normalize` → `check` (exit 2 with `MISSING_DRIVER` blockers on empty tasks, as designed).
-Test projects were deleted afterwards.
+Root riêng `../instructor_private/demo`; không commit media, gold, task ID hoặc preview. Số liệu lịch sử lấy từ reports/real_validation.json tại root riêng.
 
-## Real-media demo (plan v1.2, private root `../instructor_private/demo`, 2026-11-30)
-
-No media, gold, task IDs or previews are committed; numbers below come from `reports/real_validation.json` there.
-
-| Step / gate | Command | Result |
+| Cổng | Lệnh | Kết quả |
 |---|---|---|
-| Inventory over HTTP Range | `demo acquire --source driveact --list-members` | 4 archives indexed with ~13–33 KB each (no media bytes) |
-| R01 acquisition | `demo acquire ... --apply` (twice) | Drive&Act activity labels (8.8 MB, whole GET) + 1 NIR video member (52.7 MB via Range from a 2.5 GB zip; 58.7 MB transferred); 2nd run = cache hits, 0 new requests; VinUni sample imported as approved_local (2759 files, 0 bytes downloaded); NITYMED/YawDD/DMD → `BLOCKED_ACCESS` (form/login); 18 mock tests (budget, Range ignored, HTML login page, unsafe zip members, expired approval, root in git) pass |
-| R02 media / frame map | `demo inspect-media`, `demo prepare` | Source CFR 30 by per-frame PTS (27 319 frames), clip 480 frames (14720–15199, 16.0 s) CFR30, no resampling; pixel check of task→source mapping on 13 frames: mapped frame always the closest of k−1/k/k+1; 3 calibration stills byte-identical to source |
-| R03 installed code | `verify-real --apply` | CLI help OK, FFmpeg 9.1, CVAT 2.75.1, full pytest 74 passed |
-| R04 real tasks | `demo provision --apply` | `day21-demo-real-state-real-vid01` (480 frames) + `day21-demo-real-landmark-images` (11 images); media verified frame-by-frame; re-provision reused IDs |
-| D02/D03/D06/D07 on real tasks | `demo rehearse --mode live` | PASS (77 s): QC-01 `EVENT_DURATION` at [216, 240] with job/frame URL; import→export identical |
-| R05 gold & export | `verify-real --apply` | Technical part PASS (export of clean task == reference for states/events/landmarks/unknown, 0 flags); **PENDING_MANUAL**: reviewer sign-off of the agent-drafted reference / MediaPipe pre-labels |
-| R06 seeded defect on replica | `verify-real --apply` | PASS: flags == expected (2, same root cause), negative window (talking on phone, 0–205) not flagged |
-| R07 correction in real UI | `scripts/ui_smoke_qc01.py --root ...` | PASS: Playwright opens job at `?frame=241`, `phone_event` false→true, Save, export → event 216–275 confirmed, 0 flags, media hash unchanged |
-| R08 repeatability + offline | `verify-real --apply` | PASS: reset ×2 equivalent with backups, rerun flags identical, offline rehearsal with in-process external-network block (0 attempts) |
-| R09 teaching readiness | — | **PENDING_MANUAL** (60-min instructor rehearsal, student permission check) |
+| Kiểm kê HTTP Range | `demo acquire --source driveact --list-members` | Lập chỉ mục 4 archive, khoảng 13–33 KB mỗi archive; không tải byte media. |
+| R01 thu nhận | `demo acquire ... --apply`, hai lần | Drive&Act: nhãn 8,8 MB qua GET và video NIR 52,7 MB qua Range từ ZIP 2,5 GB; truyền 58,7 MB. Lần 2 dùng cache, 0 yêu cầu mới. VinUni approved_local: 2.759 file, 0 byte tải. NITYMED/YawDD/DMD BLOCKED_ACCESS vì cần form/login. 18 test mô phỏng đạt (ngân sách, Range bị bỏ qua, HTML đăng nhập, ZIP không an toàn, duyệt hết hạn, root trong Git). |
+| R02 media/frame map | `demo inspect-media`, `demo prepare` | Nguồn 27.319 frame CFR30 theo PTS; clip 480 frame 14720–15199, 16 giây, không lấy mẫu lại. Kiểm pixel 13 frame: mapping luôn gần nhất giữa k−1/k/k+1; 3 ảnh hiệu chuẩn giống nguồn từng byte. |
+| R03 mã cài đặt | `verify-real --apply` | CLI help đạt; FFmpeg 9.1, CVAT 2.75.1, pytest 74 đạt. |
+| R04 task thật | `demo provision --apply` | Task state real-vid01 480 frame và landmark 11 ảnh; kiểm media từng frame; provision lại dùng ID cũ. |
+| D02/D03/D06/D07 | `demo rehearse --mode live` | PASS, 77 giây; EVENT_DURATION 216–240 có URL; nhập/xuất giống nhau. |
+| R05 gold/export | `verify-real --apply` | Phần kỹ thuật PASS: export sạch bằng reference, 0 cờ; PENDING_MANUAL duyệt reference do agent soạn và tiền nhãn MediaPipe. |
+| R06 lỗi gieo trên bản sao | `verify-real --apply` | PASS; 2 cờ đúng kỳ vọng cùng nguyên nhân, đoạn đối chứng nói điện thoại 0–205 không bị báo. |
+| R07 sửa qua giao diện | `scripts/ui_smoke_qc01.py --root ...` | PASS; mở frame 241, phone_event false→true, Save/export; event 216–275, 0 cờ, hash media giữ nguyên. |
+| R08 lặp lại/offline | `verify-real --apply` | PASS; reset hai lần có backup tương đương, cờ lặp lại giống nhau; offline chặn mạng ngoài trong tiến trình, 0 lần thử. |
+| R09 sẵn sàng giảng dạy | — | PENDING_MANUAL: diễn tập giảng viên 60 phút, kiểm quyền học viên. |
 
-Real-media status: **PENDING_MANUAL** (not LIVE_READY). Synthetic demo regression after the v1.2 changes: `demo prepare`
-byte-identical, offline and live rehearse PASS (56 s). Coach repo hidden tests: 13 passed.
+Tổng thể PENDING_MANUAL, chưa LIVE_READY. Hồi quy demo tổng hợp sau v1.2: prepare giống từng byte, offline/live PASS (56 giây). Coach: 13 test ẩn đạt.
 
-## Show-style demo (2026-12-01, CVAT 2.75.1)
+### Demo trình chiếu ngày 01/12/2026, CVAT 2.75.1
 
-The demo is now shown, not annotated live. The class starts at checkpoint `review_ready` (`demo.class_start_checkpoint`);
-hands-on UI work moved to student exploration E1–E7 (`STUDENT_LAB.md` §5.1).
+Demo bắt đầu ở review_ready, không gán nhãn trực tiếp; thực hành chuyển sang E1–E7 tại STUDENT_LAB.md §5.1.
 
-| Check | Result |
+| Phần kiểm | Kết quả |
 |---|---|
-| `python -m pytest -q` | 76 passed, 1 skipped (new: start checkpoint default/validation, D04 from UI show run) |
-| `demo prepare` (synthetic) | byte-identical to the committed `demo/` |
-| `scripts/ui_show_check.py` (synthetic) | PASS: 12 landmark + 11 state deep links show the right frame; track present; `eyes_closed_event` at 165 = false (review_ready) → true (corrected) |
-| `scripts/ui_show_check.py --root ../instructor_private/demo` | PASS: 11 landmark + 8 state deep links; `phone_event` at 241 = false → true; landmark frame 8 (`real-vid01_f00288.png`) has no annotation (pre-label missed, shown as such) |
-| `demo verify-real --apply` | R01–R04, R06–R08 PASS; R05, R09 PENDING_MANUAL; D04 PASS (was PENDING); D01, D02, D09 PENDING_MANUAL; overall PENDING_MANUAL |
+| Pytest | 76 đạt, 1 bỏ qua; thêm kiểm checkpoint mặc định/hợp lệ và D04 từ lượt trình chiếu. |
+| Demo prepare tổng hợp | Giống demo đã commit từng byte. |
+| ui_show_check.py tổng hợp | PASS; 12 link landmark và 11 link state đúng frame, có track; eyes_closed_event frame 165 false ở review_ready, true ở corrected. |
+| ui_show_check.py root riêng | PASS; 11 link landmark và 8 link state; phone_event frame 241 false→true; ảnh landmark frame 8 real-vid01_f00288.png không có nhãn do tiền nhãn bỏ sót và được trình bày đúng như vậy. |
+| verify-real | R01–R04, R06–R08 PASS; R05/R09 PENDING_MANUAL; D04 PASS thay cho PENDING; D01/D02/D09 PENDING_MANUAL; tổng thể PENDING_MANUAL. |
 
-## Real demo made class-ready (2026-12-06, CVAT 2.75.1)
+### Chuẩn bị demo thật cho lớp ngày 06/12/2026, CVAT 2.75.1
 
-| Check | Result |
+| Phần kiểm | Kết quả |
 |---|---|
-| R05 sign-off | instructor checked task 72 at `corrected`; recorded in private `reference/review.yaml` (state_reference: approved) |
-| Bug found by running the class commands on the private root | `export`/`normalize` used the student `data/manifests` (FileNotFoundError). Fixed in `load_config`: a config inside a `DEMO_ROOT` defaults `paths.manifests`/`paths.prepared` to that root; test added |
-| Class command sequence (`demo/REAL_CLASS_SCRIPT.md` §2) on live CVAT | before 2 flags (EVENT_DURATION 216–240, EVENT_STATE_CONFLICT 241–275), after 0; compare 2 → 0, Rework (batch) → Release |
-| `scripts/ui_smoke_qc01.py --root` / `scripts/ui_show_check.py --root` | PASS / PASS (re-run after `demo prepare`) |
-| `demo verify-real --apply` | R01–R08 PASS; D01, D03–D08, D10 PASS; R09/D09, D02 PENDING_MANUAL; overall PENDING_MANUAL |
-| `python -m pytest -q` | 77 passed, 1 skipped |
+| R05 phê duyệt | Giảng viên xem task 72 tại corrected; ghi state_reference: approved trong reference/review.yaml riêng. |
+| Lỗi lệnh lớp trên root riêng | Export/normalize dùng nhầm manifest học viên gây FileNotFoundError. Sửa load_config: config trong DEMO_ROOT mặc định dùng manifests/prepared tại root đó; đã thêm test. |
+| Chuỗi lệnh REAL_CLASS_SCRIPT.md §2 live | Before 2 cờ (EVENT_DURATION 216–240, EVENT_STATE_CONFLICT 241–275), after 0; compare 2→0, Rework (batch)→Release. |
+| ui_smoke_qc01.py và ui_show_check.py với root riêng | PASS/PASS sau prepare lại. |
+| verify-real | R01–R08 PASS; D01, D03–D08, D10 PASS; R09/D09 và D02 PENDING_MANUAL; tổng thể PENDING_MANUAL. |
+| Pytest | 77 đạt, 1 bỏ qua. |
 
-## Renderer moved to the coach repo (2026-12-06)
+### Chuyển bộ sinh media sang repo Coach ngày 06/12/2026
 
-Students do not need to know how inputs are generated, and knowing the renderer lets one recover the truth from pixels.
-`dms_lab/synth.py`, `demo/timelines/` and `scripts/build_fixtures.py` moved to the coach repo (`coach/synth.py`,
-`coach/demo_timelines/`, `coach/build_fixtures.py`). The student repo keeps only `dms_lab/truth.py` (data structure),
-a static SVG layout for the CVAT skeleton, and `tests/data/face_truths.json` (3 reference faces for unit tests).
+Không cung cấp bộ sinh cho học viên vì có thể suy đáp án từ pixel. synth.py, demo/timelines và build_fixtures.py đã chuyển sang Coach. Repo học viên giữ truth.py dạng cấu trúc dữ liệu, SVG skeleton tĩnh và tests/data/face_truths.json gồm 3 mặt tham chiếu cho test.
 
-| Check | Result |
+| Phần kiểm | Kết quả |
 |---|---|
-| `python -m coach.demo_build` vs. previous `demo prepare` | byte-identical mp4, 12 anchors, 4 overlays, all snapshot payloads, offline fixtures, expected flags; only `clips.csv` (source = rendered mp4 + sha256) and `snapshots/index.json` (manifest hash) changed |
-| `python -m coach.build_fixtures` | `fixtures/public` byte-identical |
-| CVAT skeleton labels | identical (hash of `skeleton_labels`) |
-| `python -m pytest -q` | 76 passed, 1 skipped (T25 moved to coach hidden tests) |
-| `demo prepare`, `demo preflight --mode offline/live`, `demo rehearse --mode offline/live` | OK / 0 FAIL / PASS (live 58 s) |
-| Bug fixed | `demo rehearse --mode live` reported FAIL after the show-style change because D04 was not a recognised non-blocking value; D04 is now `external` (checked by `scripts/ui_show_check.py`) |
-| Student `prepare` on a generated group package (g01) | 3 clips CFR 30, 4 anchors per clip (12); a `synth:` source is refused |
-| Real demo `demo prepare --root`, `rehearse --mode offline` | OK / PASS |
+| coach.demo_build so với prepare cũ | MP4, 12 ảnh anchor, 4 overlay, snapshot, fixture offline và cờ kỳ vọng giống từng byte; chỉ clips.csv (nguồn/hash MP4) và snapshots/index.json (hash manifest) đổi. |
+| coach.build_fixtures | fixtures/public giống từng byte. |
+| Nhãn skeleton CVAT | Giữ nguyên hash skeleton_labels. |
+| Pytest | 76 đạt, 1 bỏ qua; T25 chuyển sang test ẩn Coach. |
+| Prepare/preflight/rehearse offline/live | OK, 0 FAIL, PASS; live 58 giây. |
+| Lỗi đã sửa | Rehearse live báo FAIL sau đổi sang trình chiếu vì chưa nhận D04 là trạng thái không chặn; D04 đổi thành external, kiểm bằng ui_show_check.py. |
+| Prepare g01 học viên | 3 clip CFR30, 4 anchor mỗi clip (12); từ chối nguồn synth:. |
+| Demo thật prepare root riêng và offline | OK/PASS. |
 
-## Smaller group workload (2026-12-06)
+### Giảm khối lượng nhóm ngày 06/12/2026
 
-Target: about 1 hour of annotation per member and 2.5–3 hours for the whole group (parallel work).
-Each group now has 12 landmark images (4 per clip, all hard cases) instead of 36, and the landmark task is split into one
-CVAT job per clip (`assignment.landmark_job_size`). The overlap replica covers clip c1 and its 4 images.
+Mục tiêu ước lượng: khoảng 1 giờ gán mỗi người, 2,5–3 giờ cả nhóm làm song song. Mỗi nhóm từ 36 xuống 12 ảnh (4 mỗi clip, đều là ca khó), chia job landmark theo clip. Ở phiên bản lịch sử này, overlap gồm c1 và 4 ảnh.
 
-| Check | Result |
+| Phần kiểm | Kết quả |
 |---|---|
-| `python -m pytest -q` | 76 passed, 1 skipped |
-| `python -m dms_lab demo rehearse --mode offline` | PASS |
-| Student `prepare` on regenerated g01 package | 3 clips CFR 30, 4 anchors per clip |
-| Coach: hard-case coverage, same seed | 6/6 groups OK |
-| Coach: hidden tests | 20 passed |
-| Coach: grader on simulated submissions (g01) | good 96/96 auto, sloppy 57.93/96 |
-| Coach: `provision --groups g01` dry-run | 6 tasks; landmark task 12 images, `-r2` 4 images |
+| Pytest và offline | 76 đạt, 1 bỏ qua; offline PASS. |
+| Prepare g01 tái sinh | 3 clip CFR30, 4 anchor mỗi clip. |
+| Coach kiểm ca khó cùng seed | 6/6 nhóm OK. |
+| Coach test ẩn | 20 đạt. |
+| Chấm mô phỏng g01 | Bản tốt 96/96 tự động; bản sơ sài 57,93/96. |
+| provision g01 dry-run | 6 task; landmark 12 ảnh, bản r2 4 ảnh. |
 
-Time estimates in `STUDENT_LAB.md` §3 are estimates, not measured on students.
+Thời gian trong STUDENT_LAB.md §3 là ước lượng, không đo trên học viên.
 
-## Real faces with ground truth: LaPa (2026-12-06)
+### Bổ sung ảnh LaPa ngày 06/12/2026
 
-Each landmark job now holds 3 synthetic hard cases and 1 real LaPa face (WFLW, chosen first, was withdrawn by its
-authors). Real faces are graded on position only (within 0.08 × inter-ocular distance); the dataset has no per-point
-visibility.
+Mỗi job có 3 ảnh tổng hợp ca khó và 1 ảnh LaPa thật. WFLW chọn ban đầu đã bị tác giả rút lại. Chấm vị trí ảnh thật theo dung sai 0,08 lần khoảng cách hai mắt; dataset không có visibility từng điểm.
 
-| Check | Result |
+| Phần kiểm | Kết quả |
 |---|---|
-| `python -m pytest -q` | 76 passed, 1 skipped |
-| `python -m dms_lab demo rehearse --mode offline` | PASS |
-| Student `prepare` + `preflight --cvat off` on regenerated g01 package | 3 clips CFR 30, 3 anchors per clip; 3 real-face stills present; 0 FAIL |
-| Coach: LaPa 106 → 50 mapping, 2,000 test faces | every ordering check 99.05–100 % |
-| Coach: hard-case coverage, same seed | 6/6 groups OK |
-| Coach: hidden tests | 20 passed |
-| Coach: grader on simulated g01 | good 96/96 auto (real faces 150/150 points), sloppy 59.56/96 |
+| Pytest và offline | 76 đạt, 1 bỏ qua; offline PASS. |
+| Prepare/preflight g01 tái sinh | 3 clip CFR30, 3 anchor mỗi clip, 3 ảnh thật hiện diện; 0 FAIL. |
+| Coach ánh xạ LaPa 106→50, 2.000 mặt test | Mỗi kiểm tra thứ tự đạt 99,05–100%. |
+| Coach ca khó cùng seed, test ẩn | 6/6 nhóm OK; 20 test đạt. |
+| Chấm mô phỏng g01 | Bản tốt 96/96 tự động (ảnh thật 150/150 điểm), bản sơ sài 59,56/96. |
 
-## Students create their own CVAT tasks (2026-12-06)
+### Học viên tự tạo task CVAT ngày 06/12/2026
 
-Each student forks into a private group repo, runs CVAT locally and creates the tasks of their own clip.
+Bản lịch sử từng ghi repo nhóm private; quy định hiện hành đã chuyển sang public, chỉ commit bài nộp và giữ data ngoài Git.
 
-| What | Command | Result |
+| Phần kiểm | Lệnh/phạm vi | Kết quả |
 |---|---|---|
-| Unit tests | `python -m pytest -q` | **80 passed, 1 skipped** (adds per-member plan, `tasks.json` merge on one host / replace on another host with a fake CVAT client, name-first clip mapping) |
-| Per-member plan on the g01 package | `create-tasks --clips c1` / `--clips c1 --replica 2` / `--clips all` | c1: state + landmark task (3 synthetic + real `c1r`); r2: state + 3 synthetic images; `--clips c2 --replica 2` and `--clips c9` refused |
-| Merge of exports from several machines | coach `simulate` + `normalize` on one member's zips, then on all six | one member: NOTE lists clips c2, c3 and 8 images not exported; merged folder: no note, 0 issues |
-| Demo | `demo rehearse --mode offline` | PASS (offline fixture only — not a live round-trip) |
-| Preflight | `preflight --cvat off` | 15 checks, 0 FAIL |
+| Test đơn vị | Pytest | 80 đạt, 1 bỏ qua; thêm kế hoạch mỗi thành viên, gộp tasks.json cùng host/thay khi đổi host bằng client giả, mapping ưu tiên tên. |
+| Kế hoạch theo thành viên g01 | create-tasks c1, c1 replica 2, all | C1 gồm state + 3 ảnh tổng hợp + c1r; r2 gồm state + 3 ảnh tổng hợp. Từ chối c2 replica 2 và c9. |
+| Gộp export nhiều máy | Coach simulate rồi normalize một người/toàn nhóm | Một người có NOTE thiếu c2/c3 và 8 ảnh; gộp đủ không NOTE, 0 vấn đề. |
+| Demo | Rehearse offline | PASS, chỉ fixture offline, không phải vòng CVAT thật. |
+| Preflight | --cvat off | 15 kiểm tra, 0 FAIL. |
 
-Not run: `create-tasks --clips ... --apply` against a real CVAT (dry-run only in this session).
+Lượt dry-run ban đầu chưa chạy create-tasks --apply trên CVAT thật. Lượt live sau đó trên CVAT 2.75.1 localhost ngày 06/12: tạo c1/c2/c3 và c1-r2 đủ 8 task, gộp tasks.json, chạy lại dùng ID cũ với media đã kiểm; export/normalize 0 vấn đề và check có link job/frame. Bản gốc ghi đã xóa project test sau lượt này; đây là ghi nhận lịch sử, không phải thao tác được thực hiện trong lượt hiện tại.
 
-Live check on CVAT 2.75.1 (localhost, 2026-12-06): `create-tasks --clips c1/c2/c3` and `--clips c1 --replica 2` with
-`--apply` created 8 tasks and merged `tasks.json`; a re-run reused them (media verified); `export` → `normalize`
-(0 issues) → `check` worked with job/frame links. Test projects deleted afterwards. Group repos are public now: only
-`submission/` is committed, `data/` stays ignored.
+### Báo cáo QC tự giải thích ngày 06/12/2026
 
-## Self-explaining QC report (2026-12-06)
-
-`report.html` now starts with "Cách đọc báo cáo này" (flag = review request, blocker/error/review, order of work,
-review_log statuses, one root cause → several flags, link caveat) and ends with a per-rule table (meaning, what to look
-at in CVAT, usual fix) for the rules present. Every rule in `RULES` has help text (unit test). Rendered from
-`demo rehearse --mode offline` and checked in headless Chrome; samples in `examples/demo_offline/report_*.html`.
-Tests: 81 passed, 1 skipped; demo rehearse offline PASS.
+Report HTML mở đầu bằng “Cách đọc báo cáo này”, giải thích flag là yêu cầu review, mức blocker/error/review, thứ tự xử lý, trạng thái review, nhiều flag cùng nguyên nhân và giới hạn link. Cuối báo cáo có bảng ý nghĩa/cách xem/cách sửa theo luật. Mọi RULES có hướng dẫn và test. Đã tạo từ demo offline và xem bằng Chrome không giao diện; mẫu tại examples/demo_offline/report_*.html. Kết quả lịch sử: 81 test đạt, 1 bỏ qua; offline PASS.

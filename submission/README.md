@@ -2,12 +2,12 @@
 
 - **Repo nộp bài:** `AnhNgo1702/K5-L2-Track2-Day21-Nhom58-DMS`, tag `day21-submission`
 - **Gói dữ liệu:** `day21-g03` (`driver_id=drv-g03`; clip `g03-c1`, `g03-c2`, `g03-c3`; ảnh LaPa `g03-c1r`, `g03-c2r`, `g03-c3r`)
-- **Phiên bản:** `dms_lab 1.1.0`, guideline `dms-lab-v1.1`, Python 3.12
+- **Phiên bản:** `dms_lab 1.1.0`, guideline `dms-lab-v1.1`. Máy Trí Anh kiểm lại ngày 08/12/2026 dùng Python 3.13.7; phiên bản Python 3.12 ghi ở bản trước chưa có bằng chứng môi trường kèm theo
   - CVAT Community của từng thành viên:
-    - Ngô Trí Anh: `CVAT chưa gửi`
+    - Ngô Trí Anh: chưa xác nhận có dùng CVAT; phần gom và kiểm offline không cần CVAT
     - Nguyễn Thái Dương: `CVAT 2.74.1 (Docker, localhost:8080)`
-    - Dũng Nguyễn: `CVAT chưa gửi`
-    - Nguyễn Quốc Vương: `CVAT chưa gửi`
+    - Dũng Nguyễn: `chưa xác nhận phiên bản CVAT`
+    - Nguyễn Quốc Vương: `chưa xác nhận phiên bản CVAT`
     - Vũ Văn Thắng: `CVAT 2.75.0 (Docker Compose trên Linux)`
 
 ## Nội dung thư mục
@@ -25,6 +25,17 @@
 | `report.md` | báo cáo |
 
 ## Lệnh `python -m dms_lab` chạy lại kết quả
+
+Máy Windows của Trí Anh đã kiểm lại với môi trường riêng. Tạo môi trường bằng Python hiện có (không buộc Python 3.11 khi máy chỉ có 3.13):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -X utf8 -m pytest -q
+.\.venv\Scripts\python.exe -X utf8 -m dms_lab demo rehearse --mode offline
+```
+
+Kết quả ngày 08/12/2026: 78 test đạt, 7 bỏ qua; diễn tập offline PASS. Cần `-X utf8` để test đọc HTML tiếng Việt không dùng nhầm cp1252 trên Windows. Preflight offline hiện 0 FAIL, 5 WARN vì thiếu FFmpeg/ffprobe trên PATH và 3 file prepared.json; chưa xác nhận prepare thành công trên máy này. Chi tiết ở `../TEST_RESULTS.md`.
 
 Mỗi thành viên, trên máy mình:
 
@@ -48,18 +59,20 @@ python -m dms_lab check --input work/before --out reports/before
 python -m dms_lab check --input work/after --out reports/after
 python -m dms_lab compare --ref work/after --pred work/overlap --intersect --out qc/agreement.json
 python -m dms_lab qc --input qc/qc_input_after.yaml --before qc/qc_input_before.yaml --out qc/qc_summary.json
-python -m dms_lab qc --form-template qc/qc_form.csv
+python -m dms_lab qc --form-template qc/qc_form_template.csv  # tạo mẫu riêng, không ghi đè phiếu đã điền
 ```
 
-`review_log.csv`, hai file `qc_input_*.yaml` và cột kết quả của `qc_form.csv` được điền từ so sánh `reports/before`
-với `reports/after` (flag mất ở after = `fixed`, còn ở after = `confirmed`, flag `EVENT_DURATION` mức review do sự kiện
-chạm cuối clip = `false_positive`), cộng các quyết định đã xem tay trên CVAT cho clip c1.
+`review_log.csv` lưu quyết định và bằng chứng của người review. Việc flag biến mất sau sửa chỉ chứng minh checker không còn báo; không tự chứng minh nhãn đúng. Các flag còn lại cần phân xử, không tự đổi thành `confirmed` hoặc `false_positive` theo mức độ.
+
+**Trạng thái chốt:** QC sau kiểm hồ sơ là **Hold** vì ảnh c2r còn 8 mục `unresolved` và chưa hoàn tất xác nhận review độc lập. Không dùng các tỉ lệ 0% hiện có để kết luận các phần chưa review là đúng. Chi tiết việc cần chốt ở mục 5 của `report.md`.
+
+Tên repo ở đầu tài liệu là tên trong remote local tại lúc kiểm. Việc đổi thành `K5-L2-Track2-DAY21-Nhom58-DMS`, trạng thái public, tag trên GitHub và nộp LMS chưa được xác minh. Chỉ cập nhật tên/link sau khi đổi tên thành công. Chưa có bằng chứng Coach phát mã thành viên; giữ đủ tên 5 người và bổ sung mã khi được xác nhận.
 
 ## Bảng đóng góp thành viên
 
 | Thành viên | Vai | Đóng góp |
 | --- | --- | --- |
-| Ngô Trí Anh | Trưởng nhóm | Fork repo nhóm, phân phối gói đề `g03` cho nhóm, mời thành viên vào repo. |
+| Ngô Trí Anh | Trưởng nhóm | Fork repo nhóm, phân phối gói đề `g03`, mời thành viên; chạy thử pipeline và kiểm before/after; kiểm hồ sơ QC cuối với trợ lý, đối chiếu ZIP với normalized, phát hiện 8 mục c2r chưa phân xử, đồng bộ quyết định Hold và tài liệu kiểm thử. Chưa duyệt Release hoặc xác nhận nhãn bằng hình ảnh. |
 | Nguyễn Thái Dương | Annotator A (`g03-c1`), gom bài | Gán video `g03-c1` (480 frame, 2 event) và 4 ảnh landmark (3 tổng hợp + LaPa mặt nghiêng); tự kiểm, sửa 3 lỗi video (event 18–33, event 466–479, `asymmetric` 188–193) và lỗi group/face box ở 4 ảnh; phân xử 4 đoạn lệch c1 – c1-r2; sửa các lỗi còn lại của c2/c3 trên bản export after; gom 14 ZIP, chạy `normalize`/`check`/`compare`/`qc`, lập review_log, phiếu QC, `report.md`, README. |
 | Dũng Nguyễn | Annotator B (`g03-c2`) | Gán video `g03-c2` (480 frame, event phone 99–128) và 4 ảnh landmark (LaPa bị che); sửa group ở 3 ảnh tổng hợp. |
 | Nguyễn Quốc Vương | Annotator C (`g03-c3`) | Gán video `g03-c3` và 4 ảnh landmark (LaPa biểu cảm mạnh). |
