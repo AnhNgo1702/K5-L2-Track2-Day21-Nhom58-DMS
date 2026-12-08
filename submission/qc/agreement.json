@@ -1,6 +1,6 @@
 {
-  "reference": "work/after",
-  "prediction": "work/overlap",
+  "reference": "submission/normalized",
+  "prediction": "work/audit_20261208/overlap",
   "intersect": true,
   "note": "If the reference is another annotator (not adjudicated gold) this is AGREEMENT, not accuracy.",
   "states": {

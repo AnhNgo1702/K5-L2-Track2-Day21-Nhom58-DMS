@@ -206,3 +206,21 @@ Lượt dry-run ban đầu chưa chạy create-tasks --apply trên CVAT thật. 
 ### Báo cáo QC tự giải thích ngày 06/12/2026
 
 Report HTML mở đầu bằng “Cách đọc báo cáo này”, giải thích flag là yêu cầu review, mức blocker/error/review, thứ tự xử lý, trạng thái review, nhiều flag cùng nguyên nhân và giới hạn link. Cuối báo cáo có bảng ý nghĩa/cách xem/cách sửa theo luật. Mọi RULES có hướng dẫn và test. Đã tạo từ demo offline và xem bằng Chrome không giao diện; mẫu tại examples/demo_offline/report_*.html. Kết quả lịch sử: 81 test đạt, 1 bỏ qua; offline PASS.
+
+### Bổ sung xác nhận c3 ngày 08/12/2026
+
+- Người dùng xác nhận f00178 là tay che mắt trái theo ảnh, chấp thuận các sửa f00233 và f00319. Đã ghi vào review log, report và phiếu A6 c3; A6 c3 chuyển pass trong phạm vi bằng chứng này. Không tự ghi người review độc lập khi người dùng chưa nêu tên; A7 chưa được xác nhận đầy đủ.
+- Không sửa ZIP hoặc nhãn; 8 mục c2r vẫn unresolved và QC tổng thể vẫn Hold.
+- Chạy lại `.venv\Scripts\python.exe -X utf8 -m pytest -q`: 78 đạt, 7 bỏ qua.
+- Chạy lại diễn tập offline: PASS; chỉ là fixture tổng hợp, không phải kết quả live hoặc quyết định Release của bài nhóm.
+- `git diff --check`: không có lỗi khoảng trắng. Chưa commit/push các cập nhật xác nhận c3.
+
+### Cập nhật thông tin thành viên và lý do c2r ngày 08/12/2026
+
+- Đã nhận từ Trí Anh: Dũng CVAT 2.74.1, mã 2A202603345; Vương 2.81.1, mã 2A202604052; Thắng 2.75 (giữ bản 2.75.0 đã ghi), mã 2A202603239. Reviewer: Dũng c1, Vương c2, Thắng c3, Dương c1-r2.
+- Dũng xác nhận c2r: mắt bị kính râm che, lông mày không thấy/không có và dùng other; cả 4 cụm outside. Tạo ZIP sửa riêng thêm lý do sunglasses cho mắt, other cho lông mày; giữ bản ZIP nguồn tại work/member_confirmations_20261208/original, không sửa before/overlap hoặc ghi CVAT.
+- Chuẩn hóa lại: 1.440 frame, 600 điểm, 12 face box, 0 vấn đề, đủ coverage. Checker còn 3 review (2 EVENT_DURATION, 1 VISIBILITY_MIN), 0 error/blocker; đã đồng bộ normalized và báo cáo after từ bản ZIP sửa.
+- Review log đã phân xử 8 mục c2r theo xác nhận, không còn unresolved; phiếu A6 c2r pass. Các mục n/a khác chưa có kết quả/bằng chứng cụ thể nên QC vẫn Hold.
+- Chạy lại compare: F1 event 1,0; NME 0,0041144; state lệch 35/480 frame, không đổi kết quả đồng thuận.
+- Chạy lại pytest với UTF-8: 78 đạt, 7 bỏ qua; diễn tập offline PASS, chỉ chứng minh pipeline fixture.
+- Chưa commit/push hoặc cập nhật tag các chỉnh sửa này. Mã học viên lưu trong README theo thông tin người dùng cung cấp.

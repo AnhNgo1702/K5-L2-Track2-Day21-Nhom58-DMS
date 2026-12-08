@@ -1,6 +1,6 @@
 # Báo cáo Day 21 — DMS Annotation & Quality Lab (Nhóm 58, gói `day21-g03`)
 
-Số liệu sinh tự động bằng các lệnh `python -m dms_lab` lúc 2026-12-08 02:11 +07 từ `submission/exports/`. Nhãn gốc nằm trên CVAT của từng thành viên; một số thay đổi được Dương sửa trực tiếp trên bản export after khi gom bài như mô tả bên dưới. Ngày 08/12/2026, Trí Anh kiểm lại tính nhất quán hồ sơ; đây không phải xác nhận trực quan toàn bộ nhãn.
+Số liệu ban đầu sinh lúc 2026-12-08 02:11 +07; after được tái sinh từ ZIP bản nộp sau khi bổ sung lý do c2r theo xác nhận ngày 08/12/2026. After hiện còn 3 flag review, không còn unresolved trong log. Nhãn gốc nằm trên CVAT của từng thành viên; một số thay đổi được Dương sửa trực tiếp trên bản export after khi gom bài như mô tả bên dưới. Ngày 08/12/2026, Trí Anh kiểm lại tính nhất quán hồ sơ; đây không phải xác nhận trực quan toàn bộ nhãn.
 
 ## 1. Quy trình
 
@@ -15,10 +15,10 @@ Mỗi người gán clip của mình trên CVAT local (Dương c1, Dũng c2, Vư
 | `EVENT_DURATION` | review | 1 | 2 |
 | `EVENT_STATE_CONFLICT` | error | 2 | 0 |
 | `MISSING_DRIVER` | error | 1 | 0 |
-| `OUTSIDE_REASON` | review | 0 | 4 |
+| `OUTSIDE_REASON` | review | 0 | 0 |
 | `UNKNOWN_NO_REASON` | review | 11 | 0 |
-| `VISIBILITY_MIN` | review | 0 | 5 |
-| **Tổng** | | **28** | **11** |
+| `VISIBILITY_MIN` | review | 0 | 1 |
+| **Tổng** | | **28** | **3** |
 
 Tỉ lệ lỗi đã xác nhận theo từng tầng (`qc/qc_summary.json`, không cộng mẫu số):
 
@@ -28,7 +28,7 @@ Tỉ lệ lỗi đã xác nhận theo từng tầng (`qc/qc_summary.json`, khôn
 | A_landmark_points | 600 | 600 | 100.0 % | 0 | 0.0 % |
 | B_events | 9 | 3 | 33.3 % | 0 | 0.0 % |
 
-Quyết định QC: before **Hold**, after **Hold** do review chưa hoàn tất: còn 8 mục c2r chưa phân xử và cần xác nhận review độc lập. Bản QC lúc 02:11 từng ra Release vì đầu vào đặt `review_complete: true`; kiểm hồ sơ đã sửa cờ này thành `false` và chạy lại QC. Các số lỗi after bằng 0 chỉ phản ánh lỗi đã xác nhận còn lại, không kết luận các mục chưa review là đúng. Cách đếm: frame state có flag state đã xác nhận; điểm landmark không nằm trong group có face box hoặc bị thiếu; event = flag event mức error. `MISSING_DRIVER` là lỗi thuộc tính cả track nên tính vào mục nghiêm trọng (A8), không nhân lên 480 frame.
+Quyết định QC: before **Hold**, after **Hold** do review chưa hoàn tất: phiếu QC còn các mục chưa ghi đủ bằng chứng/kết quả cụ thể; xác nhận c2r và phân công reviewer đã được bổ sung sau đó. Bản QC lúc 02:11 từng ra Release vì đầu vào đặt `review_complete: true`; kiểm hồ sơ đã sửa cờ này thành `false` và chạy lại QC. Các số lỗi after bằng 0 chỉ phản ánh lỗi đã xác nhận còn lại, không kết luận các mục chưa review là đúng. Cách đếm: frame state có flag state đã xác nhận; điểm landmark không nằm trong group có face box hoặc bị thiếu; event = flag event mức error. `MISSING_DRIVER` là lỗi thuộc tính cả track nên tính vào mục nghiêm trọng (A8), không nhân lên 480 frame.
 
 ## 3. Đồng thuận c1 (Dương) – c1-r2 (Thắng)
 
@@ -58,16 +58,15 @@ Sau phân xử, bản c1 trong `exports/after` là bản tham chiếu; `agreemen
 - **Ảnh LaPa bị che (c2r) và biểu cảm mạnh (c3r):** các cụm mắt/lông mày bị tách khỏi group khi vẽ thêm sau, phải gộp lại cùng face box.
 - **Group landmark (cả nhóm):** lần đầu cả 12 ảnh chưa gộp face box + 7 cụm vào một group (`BAD_GROUP`), đây là lỗi hệ thống của lần 1.
 
-## 5. Việc cần hoàn tất trước khi duyệt Release
+## 5. Cập nhật xác nhận ngày 08/12/2026 và việc còn lại
 
-- **Dũng, Vương review c2:** ảnh `g03-c2r_lapa_11895262983_1.jpg` còn 4 `OUTSIDE_REASON` và 4 `VISIBILITY_MIN` ở lông mày trái/phải, mắt trái/phải. Dũng xác nhận vật che và bên bị che (trái/phải theo ảnh); Vương kiểm bằng chứng. Chưa đủ căn cứ kết luận trạng thái `outside` đúng. Không đoán vật che hoặc tự chuyển nhãn để hết flag. Sau xác nhận, sửa nhãn/lý do, cập nhật 8 dòng review và mục A6/A7 của phiếu QC.
-- **Vương, Thắng review c3:** xác nhận bằng chứng ảnh f00178 (tay che mắt trái), f00233 (kính râm), f00319 (khẩu trang và điểm mũi 10–13). Các quyết định hiện do Dương ghi cần được reviewer thực sự xác nhận.
-- **Review độc lập:** review log hiện chỉ đứng tên Dương, gồm cả c1 do Dương gán. Vương kiểm lại các quyết định c1 và phân xử c1–r2; Thắng kiểm c3. Ghi đúng người review và bằng chứng thực tế, không thay tên để hợp thức hóa. Không sửa bản r2 độc lập.
-- **Phiếu QC:** những dòng dùng “không có flag” làm bằng chứng pass đã đổi thành `n/a` kèm ghi chú chưa kiểm đủ. Cần kiểm trực quan các mục như ngưỡng mắt và vị trí landmark, sau đó cập nhật pass/fail. `n/a` tại đây là chưa kết luận trong lúc Hold, không được hiểu là đã đạt hay mục không áp dụng.
-- **Số liệu QC:** mẫu before đang lưu 43 frame state, 600 điểm lỗi và 3 lỗi event. Trước khi chốt, reviewer cần xác nhận cách đếm theo đơn vị, đặc biệt tránh đếm hai lỗi trên cùng một đơn vị clip–loại event. Không suy số lỗi chỉ từ số dòng flag.
-- **Tái lập:** sau mọi thay đổi ZIP after, chạy lại normalize, check, compare, QC từ đúng ZIP đã làm sạch; đồng bộ normalized, báo cáo và số liệu bài viết. Giữ nguyên before và overlap.
-- **Thông tin thành viên:** bổ sung phiên bản CVAT Dũng/Vương, xác nhận Trí Anh có dùng CVAT hay không và mã thành viên nếu Coach phát. Chỉ thêm đóng góp thực tế.
-- **Chốt nộp:** xác nhận repo public, tên/link cuối, commit và tag remote mới nhất; Trí Anh nộp LMS. Kiểm local chưa chứng minh đã push hoặc đã nộp.
+- Đã nhận xác nhận qua Trí Anh: Dũng review c1, Vương review c2, Thắng review c3, Dương review c1-r2. Đã cập nhật người review trong log, giữ nguồn quyết định ban đầu ở evidence; không sửa overlap.
+- Dũng xác nhận c2r cả 4 cụm outside: mắt trái/phải bị kính râm che (`sunglasses`), lông mày trái/phải không thấy/không có theo mô tả (`other`). Đã bổ sung lý do vào bản ZIP after sửa riêng, giữ ZIP nguồn tại work trên máy; 4 OUTSIDE_REASON được xử lý, 4 VISIBILITY_MIN được phân xử theo bằng chứng này. Đây là xác nhận con người, không phải trợ lý tự xem ảnh LaPa.
+- Vương xác nhận f00178 tay che mắt trái và chấp thuận sửa f00233/f00319. Thắng là reviewer c3 theo phân công được Trí Anh cung cấp. Đã cập nhật phiếu A6 c2r/c3.
+- Phiếu còn các mục n/a do trước đó chỉ ghi “không có flag”. Xác nhận nhóm đã kiểm chưa cung cấp kết quả/bằng chứng cụ thể cho toàn bộ các mục này, nhất là A7 vị trí landmark. QC vẫn Hold cho đến khi hồ sơ được điền đủ; không tự suy pass toàn bộ.
+- Cần xác nhận cách đếm lỗi before theo đơn vị, nhất là 3 lỗi event trên mẫu 9 clip–loại event; không tự suy số lỗi từ số dòng flag.
+- Đã cập nhật phiên bản CVAT và mã học viên Dũng/Vương/Thắng trong README. Trí Anh cần xác nhận có dùng CVAT hay không; chưa nhận mã học viên Trí Anh/Dương.
+- Sau chốt hồ sơ, chạy lại QC, cập nhật README/report, commit/push và tag cuối; kiểm repo public, tên/link và nộp LMS.
 
 ## 6. Hạn chế
 

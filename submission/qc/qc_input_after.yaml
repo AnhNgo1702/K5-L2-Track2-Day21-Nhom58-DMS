@@ -11,6 +11,6 @@ reference_ok: true
 coverage_ok: true
 review_complete: false
 
-# Kiểm hồ sơ ngày 08/12/2026: còn 8 mục c2r chưa phân xử,
-# chưa xác nhận review độc lập và một số mục kiểm trực quan.
+# Cập nhật ngày 08/12/2026: đã xác nhận c2r và phân công reviewer.
+# Phiếu còn n/a thiếu kết quả/bằng chứng cụ thể, nên review_complete vẫn false.
 # Không tăng confirmed_errors bằng số flag khi chưa có kết luận theo đơn vị.

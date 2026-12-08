@@ -98,12 +98,12 @@
   ],
   "tool": "dms_lab 1.1.0",
   "guideline_version": "dms-lab-v1.1",
-  "config": "/home/claude/fork/config/lab.yaml",
+  "config": "C:\\Users\\AnhNgo\\OneDrive\\Documents\\GitHub\\K5-L2-Track2-Day21-Nhom58-DMS\\config\\lab.yaml",
   "schema_sha256": {
-    "taxonomy": "fc5e00b931a45aa2199c5e158bd8734f415e50337c225bab0ca303db5dc906aa",
-    "skeleton": "2432717682291199c4ccca8267427db2965f23f8a93298f582e71913e861c40f"
+    "taxonomy": "8479d7c145e683ff9c68848854a6c9dd02a03fb5d264261198bdc99b91d89ae4",
+    "skeleton": "30bd53afe26e0d5a561c78eadfc644ae2260d55d114206274db8500d66629d52"
   },
-  "manifest_dir": "/home/claude/fork/data/manifests",
+  "manifest_dir": "submission\\manifest",
   "manifest_sha256": {
     "clips.csv": "1cd8a9d3deb2aafb4f824fced733ccd016876136869fb5a1b53158a1823c6c28",
     "frame_map.csv": "371c364ac531ec5f0fb8021ae2a113b95c12b81e9efdcb9a66b065297bac98e0",
@@ -124,7 +124,7 @@
     },
     {
       "source": "day21-g03-landmark-g03-c2.zip!annotations.xml",
-      "sha256": "456bb2a213b10bc15b15bfb1bbd69205390315f7ecbeb02494c9757247940ef8",
+      "sha256": "d4b0d9c621f4c06125de98a1fca73245e3d06d2fd5a8cbce12adac621ac34dbb",
       "kind": "images",
       "task_id": 5,
       "job_id": null,
